@@ -1,0 +1,26 @@
+# Mini Match – notes for changes
+
+Phone soccer game for an 8-year-old (club: Varsenare, royal blue shirts, black shorts and socks, red keeper). Everything lives in `index.html`: no build, no dependencies except the Google Font "Russo One". Hosted with GitHub Pages from `main` (root).
+
+## Ground rules
+
+- Keep it one self-contained `index.html`. Test on a phone-sized portrait viewport (about 390×780).
+- Big touch targets (44px+), short words; the player is 8.
+- Dutch (`nl`) is the default language, English (`en`) is the alternative. Every visible string lives in the `L` object; add both languages.
+- Use the club colors, never the club crest or other logos.
+- `localStorage` key `minimatch-v1` holds settings and stats. Keep that key and its fields, or migrate them, so saved stats survive updates.
+
+## Code map (inside the single `<script>` block)
+
+- **Constants:** pitch `W=240, H=380` (logical units, portrait; our team attacks up toward y=0), `GW` goal width (72 in 3v3, 54 in 1v1), `PR` player radius, `BR` ball radius, `BOX_W/BOX_D` penalty box.
+- **Kits:** `HOME`, `HOMEGK`, `AWAY[]` (opponent color choices; `gk` is their keeper color).
+- **Difficulty:** `DIF[]` for matches (AI speed, steal rate, keeper save chance, shooting range, keeper speed) and `PKD[]` for penalties (keeper guess, shooter miss chance, ball flight time, how often a fake works, how honest the keeper's lean and the shooter's look are).
+- **Settings `S`:** `name, num, team, diff (0-2), len (minutes), opp (0-2), lang, snd, mode (3 = 3v3, 1 = 1v1, 0 = penalties), st {w,d,l,g}`.
+- **State machine `state`:** `menu`, `kickoff`, `play`, `goal`, `pause`, `end`, `pk`.
+- **Match:** `startMatch()`, `kickoff(team)`, `step(dt)` → `humanCtl`, `ai`, `keeper`, `movePlayer`, `separate`, `steals`, `holdLogic`, `ballFree`, `pickups`, `goal(team)`, `endMatch()` (a draw starts penalties via `pkStart(true)`).
+- **Ball:** `kick()` is the single place a ball is struck; `pass()` and shots use it. `ball.owner` is the player dribbling or holding it.
+- **Penalties:** `pkStart`, `pkStep` (phases: `ready → aim → kick → flight → result` when we shoot, `ready → runup → flight → result` when we keep), `resolvePK`, `pkOver` (5 each, early finish, sudden death), `pkEnd`. Goal is 3 columns × 2 rows: `zoneOf(u)` and `rowOf(v)`, with `u` from -1 to 1 across the goal and `v` from 0 (ground) to 1 (crossbar). Fake: `feint()`. Keeper lean: `pk.lean`/`pk.leanH`. Shooter tell: `pk.tell`, `pk.stut` (stutter = bluff).
+- **Drawing:** `render()` draws the top-down pitch; `renderPK()` draws the behind-the-shooter penalty view, with the static stands, pitch and goal cached by `makeCrowd()`. `drawFig()` draws the large front/back-view players; `drawPlayer()` draws the small top-down ones; `drawShirt()` draws the shirt in the menu.
+- **Input:** floating joystick in `#jz`, buttons `#shootB` / `#passB`, keyboard (arrows/WASD, space = shoot, X = pass, P/Esc = pause). Penalties: swipe on `#app`, fake buttons `.fk`, dive buttons `.dv` or tapping in the goal.
+- **Sound:** WebAudio tones and noise in `snd` (no audio files).
+

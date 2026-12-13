@@ -1,0 +1,33 @@
+# Mini Match
+
+A soccer game for the phone, made for an 8-year-old player of Varsenare. It runs in the browser and can be added to the home screen like an app.
+
+**Play:** https://woowoo83.github.io/soccergames/ (once GitHub Pages is turned on)
+
+## Game modes
+
+- **3 tegen 3** – you control your own player, with a computer teammate and keeper. Drag on the left to run, SCHIET to shoot, PASS to pass (or to ask your teammate for the ball).
+- **1 tegen 1** – just you against one opponent, no keepers, smaller goals.
+- **Strafschoppen** – penalty shoot-out, five each and then sudden death.
+  - Shooting: swipe up. At an angle for left or right, longer for high. A fake (Schijnbeweging) can trick the keeper; a yellow "!" means it worked. A keeper who leans early may be giving a clue, or bluffing.
+  - In goal: tap one of six zones (or the arrow buttons) to dive. A yellow circle shows where the shooter looks, but he sometimes bluffs, often with a stutter in his run-up.
+
+A match that ends in a draw goes to penalties.
+
+## Settings
+
+Name, shirt number, team name, difficulty (Makkelijk / Normaal / Moeilijk), match length (2, 3 or 5 minutes), opponent color, Dutch or English, sound on or off. Settings and win/loss/goal stats are stored in the phone's browser (`localStorage`).
+
+## Add to the home screen
+
+- **iPhone:** open the link in Safari → Share → *Zet op beginscherm*.
+- **Android:** open the link in Chrome → ⋮ menu → *Toevoegen aan startscherm*.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The whole game: HTML, CSS and JavaScript in one file, no build step |
+| `manifest.webmanifest` | Name, colors and icons for "add to home screen" |
+| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Home-screen icons |
+| `CLAUDE.md` | Notes on how the code is put together, for future changes |
