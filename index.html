@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Mini Match</title>
-<meta name="claude:search" content="A 3-against-3 or 1-against-1 soccer game with a penalty shoot-out mode and a link to a soccer block puzzle, for the phone, played top-down on a floodlit pitch. You steer your own player with a thumb joystick and tap buttons to shoot and pass, next to a computer teammate and keeper. The home side plays in royal blue shirts with black shorts and socks and a red goalkeeper. Like a small arcade football or futsal game, with a menu for your name, shirt number, difficulty and match length.">
+<meta name="claude:search" content="Opens on a pick-your-game screen. A 3-against-3 or 1-against-1 soccer game with a penalty shoot-out mode, and a soccer block puzzle, for the phone, played top-down on a floodlit pitch. You steer your own player with a thumb joystick and tap buttons to shoot and pass, next to a computer teammate and keeper. The home side plays in royal blue shirts with black shorts and socks and a red goalkeeper. Like a small arcade football or futsal game, with a menu for your name, shirt number, difficulty and match length.">
 <meta name="theme-color" content="#08142e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -109,11 +109,21 @@ input:focus{outline:none;border-color:var(--acc)}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #a0790f}
 .big{text-align:center;text-decoration:none;line-height:60px}.big.alt{line-height:54px;background:#ffffff1c;color:var(--ink);box-shadow:0 6px 0 #0006;font-size:19px;height:54px;margin-top:12px}
 .how{font-size:13px;color:var(--mut);margin:8px 0 0;text-align:center}
+.toHome{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#ffffff1c;font-size:15px;margin:0 0 -6px}
+.pick{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:12px;padding:14px;border-radius:18px;border:2px solid #ffffff25;background:#0b1b3c;color:var(--ink);text-decoration:none;cursor:pointer}
+.pick:active{transform:translateY(3px)}.pick:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pick b{display:block;font-size:22px;color:var(--acc);font-weight:400;line-height:1.1}
+.pick small{display:block;font-size:14px;color:var(--mut);margin-top:3px}
+.ic{flex:none;width:64px;height:64px;border-radius:14px;box-shadow:inset 0 -5px 0 #0003}
+.ic.pitch{background:radial-gradient(circle at 50% 50%,#fff 0 7px,#222 7.5px 8.5px,transparent 9px),radial-gradient(circle at 50% 50%,transparent 0 15px,#fff 15px 17px,transparent 17.5px),linear-gradient(transparent 31px,#fff 31px 33px,transparent 33px),repeating-linear-gradient(#36a957 0 8px,#2f9a4d 8px 16px)}
+.ic.tiles{background:conic-gradient(#1a66e0 25%,#ffd23f 0 50%,#d62828 0 75%,#f2f2f2 0) 0 0/32px 32px}
+.hl{margin-top:18px}
 .stats{font-size:13px;color:var(--acc);text-align:center;margin:12px 0 0}
 #eScore{font-size:64px;text-align:center;margin:4px 0}
 #eGoals{text-align:center;color:var(--mut);font-size:17px;margin:0}
 </style>
-<div class="ov show" id="menu"><div class="card">
+<div class="ov" id="menu"><div class="card">
+ <button class="toHome disp" id="toHome">‹ Spellen</button>
  <h1 class="ttl disp">Mini Match</h1>
  <p class="sub" id="mSub"></p>
  <div class="top">
@@ -135,11 +145,17 @@ input:focus{outline:none;border-color:var(--acc)}
   <div class="f"><div class="lb" id="lSnd"></div><div class="seg" id="sSnd"></div></div>
  </div>
  <button class="big disp" id="playB">Aftrap!</button>
- <a class="big alt disp" id="blokB" href="blok.html">Blokkenveld ▸</a>
  <p class="how" id="how"></p>
  <p class="stats" id="stats"></p>
 </div></div>
 
+<div class="ov show" id="home"><div class="card">
+ <h1 class="ttl disp" id="hT">Kies je spel</h1>
+ <p class="sub" id="hS">Allez Varsenare!</p>
+ <button class="pick" id="pMatch"><span class="ic pitch"></span><span><b class="disp">Mini Match</b><small id="hM">3 tegen 3, 1 tegen 1 of strafschoppen</small></span></button>
+ <a class="pick" id="pBlok" href="blok.html"><span class="ic tiles"></span><span><b class="disp" id="hB">Blokkenveld</b><small id="hBs">Blokjespuzzel op het voetbalveld</small></span></a>
+ <div class="seg hl" id="hLang"></div>
+</div></div>
 <div class="ov" id="pause"><div class="card">
  <h2 class="ttl disp" id="pT">Pauze</h2>
  <button class="big disp" id="resB">Verder</button>
@@ -168,12 +184,12 @@ const AWAY=[{shirt:'#ffd23f',trim:'#1f6b33',legs:'#1f6b33',gk:'#2fae5e',sw:'#ffd
  {shirt:'#ff7a1a',trim:'#5a2600',legs:'#fff',gk:'#16a0a0',sw:'#ff7a1a'}];
 const DIF=[{spd:78,steal:1,save:.45,shootR:100,gk:76},{spd:95,steal:2.6,save:.64,shootR:120,gk:92},{spd:110,steal:4,save:.8,shootR:140,gk:106}];
 const L={
- nl:{blok:'Blokkenveld: blokjespuzzel ▸',mode:'Spelvorm',m3:'3 tegen 3',m1:'1 tegen 1',m0:'Strafschoppen',pens:'Strafschoppen',swipe:'Veeg omhoog om te schieten',dl:['Links','Midden','Rechts'],pr:{save:'Gered!',wide:'Naast!',over:'Over!',post:'Paal!',bar:'Lat!',ksave:'GERED!',miss:'Mis!'},pkg:(n,m)=>`Jij scoorde ${n} van de ${m} strafschoppen`,fk:['◀ Schijnbeweging','Schijnbeweging ▶'],how0:'Veeg omhoog om te schieten: schuin voor links of rechts, lang voor hoog. Fop de keeper eerst met een schijnbeweging. Zie je een uitroepteken, dan trapt hij erin. Leunt de keeper al naar een kant? Dat kan een tip zijn, of een truc. Ben jij keeper? Tik in het doel of op een pijl om te duiken. De gele cirkel toont waar de schutter kijkt, maar soms bluft hij. Hapert zijn aanloop, pas dan op!',name:'Jouw naam',num:'Nummer',team:'Ploeg',diff:'Moeilijkheid',d:['Makkelijk','Normaal','Moeilijk'],len:'Speeltijd',min:'min',opp:'Tegenstander',oc:['Geel','Wit','Oranje'],lang:'Taal',snd:'Geluid',on:'Aan',off:'Uit',play:'Aftrap!',
+ nl:{home:'Kies je spel',allez:'Allez',hM:'3 tegen 3, 1 tegen 1 of strafschoppen',hB:'Blokkenveld',hBs:'Blokjespuzzel op het voetbalveld',games:'‹ Spellen',mode:'Spelvorm',m3:'3 tegen 3',m1:'1 tegen 1',m0:'Strafschoppen',pens:'Strafschoppen',swipe:'Veeg omhoog om te schieten',dl:['Links','Midden','Rechts'],pr:{save:'Gered!',wide:'Naast!',over:'Over!',post:'Paal!',bar:'Lat!',ksave:'GERED!',miss:'Mis!'},pkg:(n,m)=>`Jij scoorde ${n} van de ${m} strafschoppen`,fk:['◀ Schijnbeweging','Schijnbeweging ▶'],how0:'Veeg omhoog om te schieten: schuin voor links of rechts, lang voor hoog. Fop de keeper eerst met een schijnbeweging. Zie je een uitroepteken, dan trapt hij erin. Leunt de keeper al naar een kant? Dat kan een tip zijn, of een truc. Ben jij keeper? Tik in het doel of op een pijl om te duiken. De gele cirkel toont waar de schutter kijkt, maar soms bluft hij. Hapert zijn aanloop, pas dan op!',name:'Jouw naam',num:'Nummer',team:'Ploeg',diff:'Moeilijkheid',d:['Makkelijk','Normaal','Moeilijk'],len:'Speeltijd',min:'min',opp:'Tegenstander',oc:['Geel','Wit','Oranje'],lang:'Taal',snd:'Geluid',on:'Aan',off:'Uit',play:'Aftrap!',
   how:'Sleep links om te lopen. SCHIET op doel, PASS naar je ploegmaat. Heeft hij de bal? Druk PASS en hij speelt hem naar jou.',shoot:'SCHIET',pass:'PASS',drag:'sleep hier om te lopen',
   stats:s=>`Gewonnen ${s.w} · Gelijk ${s.d} · Verloren ${s.l} · Jouw goals ${s.g}`,goal:'GOAL!',own:'Eigen doelpunt',against:'Tegengoal',
   win:'Gewonnen!',draw:'Gelijkspel',lose:'Verloren',again:'Nog een match',menu:'Menu',resume:'Verder spelen',quit:'Stoppen',paused:'Pauze',
   yg:n=>n==0?'Jij scoorde deze keer niet':n==1?'Jij scoorde 1 goal':`Jij scoorde ${n} goals`,you:'Jij',mate:'Assist voor jou!'},
- en:{blok:'Block Pitch: block puzzle ▸',mode:'Game mode',m3:'3 versus 3',m1:'1 versus 1',m0:'Penalties',pens:'Penalties',swipe:'Swipe up to shoot',dl:['Left','Middle','Right'],pr:{save:'Saved!',wide:'Wide!',over:'Over!',post:'Post!',bar:'Crossbar!',ksave:'SAVED!',miss:'Missed!'},pkg:(n,m)=>`You scored ${n} of ${m} penalties`,fk:['◀ Fake','Fake ▶'],how0:'Swipe up to shoot: at an angle for left or right, long for high. Trick the keeper with a fake first. If you see an exclamation mark, he fell for it. Is the keeper already leaning to one side? That can be a clue, or a trick. In goal? Tap in the goal or on an arrow to dive. The yellow circle shows where the shooter is looking, but sometimes he bluffs. If his run-up stutters, watch out!',name:'Your name',num:'Number',team:'Team',diff:'Difficulty',d:['Easy','Normal','Hard'],len:'Match length',min:'min',opp:'Opponent',oc:['Yellow','White','Orange'],lang:'Language',snd:'Sound',on:'On',off:'Off',play:'Kick off!',
+ en:{home:'Pick your game',allez:'Come on',hM:'3 versus 3, 1 versus 1 or penalties',hB:'Block Pitch',hBs:'Block puzzle on the soccer pitch',games:'‹ Games',mode:'Game mode',m3:'3 versus 3',m1:'1 versus 1',m0:'Penalties',pens:'Penalties',swipe:'Swipe up to shoot',dl:['Left','Middle','Right'],pr:{save:'Saved!',wide:'Wide!',over:'Over!',post:'Post!',bar:'Crossbar!',ksave:'SAVED!',miss:'Missed!'},pkg:(n,m)=>`You scored ${n} of ${m} penalties`,fk:['◀ Fake','Fake ▶'],how0:'Swipe up to shoot: at an angle for left or right, long for high. Trick the keeper with a fake first. If you see an exclamation mark, he fell for it. Is the keeper already leaning to one side? That can be a clue, or a trick. In goal? Tap in the goal or on an arrow to dive. The yellow circle shows where the shooter is looking, but sometimes he bluffs. If his run-up stutters, watch out!',name:'Your name',num:'Number',team:'Team',diff:'Difficulty',d:['Easy','Normal','Hard'],len:'Match length',min:'min',opp:'Opponent',oc:['Yellow','White','Orange'],lang:'Language',snd:'Sound',on:'On',off:'Off',play:'Kick off!',
   how:'Drag on the left to run. SHOOT at goal, PASS to your teammate. Does he have the ball? Press PASS and he plays it to you.',shoot:'SHOOT',pass:'PASS',drag:'drag here to run',
   stats:s=>`Won ${s.w} · Drawn ${s.d} · Lost ${s.l} · Your goals ${s.g}`,goal:'GOAL!',own:'Own goal',against:'They scored',
   win:'You won!',draw:'Draw',lose:'You lost',again:'Play again',menu:'Menu',resume:'Keep playing',quit:'Stop',paused:'Paused',
@@ -638,7 +654,7 @@ function scoreUI(){$('#score').textContent=`${score[0]} – ${score[1]}`}
 function clockUI(){const s=Math.ceil(time);$('#clock').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`}
 function hudUI(){$('#tn0').textContent=S.team.trim()||'Varsenare';$('#tn1').textContent=T().oc[S.opp];$('#sw1').style.background=AWAY[S.opp].sw;
  $('#shootB').textContent=T().shoot;$('#passB').textContent=T().pass;$('#jhint').textContent=T().drag;$('#passB').style.display=S.mode==1?'none':''}
-function show(id){for(const o of['menu','pause','end'])$('#'+o).classList.toggle('show',o==id)}
+function show(id){for(const o of['home','menu','pause','end'])$('#'+o).classList.toggle('show',o==id)}
 function seg(id,opts,k){const el=$('#'+id);el.innerHTML=opts.map(o=>`<button type="button" data-v="${o.v}" class="${S[k]==o.v?'sel':''}">${esc(o.t)}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;S[k]=isNaN(+v)?v:+v;save();menuUI();if(k=='snd'&&S.snd)tone(660,.12,'sine',.2)}}
 function menuUI(){
@@ -647,7 +663,7 @@ function menuUI(){
  $('#lDiff').textContent=t.diff;$('#lLen').textContent=t.len;$('#lOpp').textContent=t.opp;$('#lLang').textContent=t.lang;$('#lSnd').textContent=t.snd;
  seg('sMode',[{v:3,t:t.m3},{v:1,t:t.m1},{v:0,t:t.m0}],'mode');seg('sDiff',t.d.map((x,i)=>({v:i,t:x})),'diff');seg('sLen',[2,3,5].map(v=>({v,t:`${v} ${t.min}`})),'len');
  seg('sOpp',t.oc.map((x,i)=>({v:i,t:x})),'opp');seg('sLang',[{v:'nl',t:'Nederlands'},{v:'en',t:'English'}],'lang');seg('sSnd',[{v:1,t:t.on},{v:0,t:t.off}],'snd');
- $('#playB').textContent=t.play;$('#blokB').textContent=t.blok;$('#how').textContent=S.mode==0?t.how0:t.how;document.querySelectorAll('.fk').forEach((b,i)=>b.textContent=t.fk[i]);
+ $('#playB').textContent=t.play;$('#toHome').textContent=t.games;$('#hT').textContent=t.home;$('#hS').textContent=`${t.allez} ${S.team.trim()||'Varsenare'}!`;$('#hM').textContent=t.hM;$('#hB').textContent=t.hB;$('#hBs').textContent=t.hBs;seg('hLang',[{v:'nl',t:'Nederlands'},{v:'en',t:'English'}],'lang');$('#how').textContent=S.mode==0?t.how0:t.how;document.querySelectorAll('.fk').forEach((b,i)=>b.textContent=t.fk[i]);
  const st=S.st;$('#stats').textContent=st.w+st.d+st.l?t.stats(st):'';
  $('#pT').textContent=t.paused;$('#resB').textContent=t.resume;$('#quitB').textContent=t.quit;$('#againB').textContent=t.again;$('#menuB').textContent=t.menu;
  drawShirt();hudUI();
@@ -687,7 +703,8 @@ addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;
  else if(e.key=='Escape'||e.key=='p')togglePause()});
 addEventListener('keyup',e=>{if(keyMap[e.key]){kd[e.key]=0;keyCalc()}});
 function togglePause(){if(state=='pause'){state=prev;show(null)}else if(state=='play'||state=='kickoff'||state=='goal'||state=='pk'){prev=state;state='pause';show('pause')}}
-$('#pauseB').onclick=togglePause;$('#resB').onclick=togglePause;
+$('#pauseB').onclick=togglePause;
+$('#pMatch').onclick=()=>{A();show('menu')};$('#toHome').onclick=()=>show('home');$('#resB').onclick=togglePause;
 $('#quitB').onclick=()=>{state='menu';inPK=false;$('#app').classList.remove('pkm');menuUI();show('menu')};
 $('#menuB').onclick=()=>{state='menu';inPK=false;$('#app').classList.remove('pkm');menuUI();show('menu')};
 $('#againB').onclick=()=>{A();startMatch()};

@@ -71,7 +71,7 @@ h1{flex:1;margin:0;font-size:19px;color:var(--acc);white-space:nowrap;overflow:h
  <div class="disp" id="oS">0</div>
  <p id="oM"></p>
  <button class="big disp" id="again">Nog een keer</button>
- <a class="big alt disp" id="toMenu" href="index.html">Naar Mini Match</a>
+ <a class="big alt disp" id="toMenu" href="index.html">Naar de spellen</a>
 </div></div>
 
 <script>
@@ -82,10 +82,10 @@ const G=8;
 // shirt colours: club blue, keeper red, yellow, white, orange, green, navy-black
 const COL=['#1a66e0','#d62828','#ffd23f','#f2f2f2','#ff7a1a','#2fae5e','#2b3550'];
 const TXT={
- nl:{t:'Blokkenveld',back:'‹ Spellen',pts:'punten',rec:'record',over:'Geen plaats meer!',again:'Nog een keer',menu:'Naar Mini Match',
+ nl:{t:'Blokkenveld',back:'‹ Spellen',pts:'punten',rec:'record',over:'Geen plaats meer!',again:'Nog een keer',menu:'Naar de spellen',
   newRec:n=>`Nieuw record${n?', '+n:''}!`,best:(n,b)=>`Record${n?' van '+n:''}: ${b} punten`,
   c:['Goal!','Dubbel!','Hattrick!'],combo:'Combo',snd:'Geluid',board:'Spelbord van 8 bij 8 vakjes op een voetbalveld met drie blokjes eronder'},
- en:{t:'Block Pitch',back:'‹ Games',pts:'points',rec:'best',over:'No room left!',again:'Play again',menu:'Back to Mini Match',
+ en:{t:'Block Pitch',back:'‹ Games',pts:'points',rec:'best',over:'No room left!',again:'Play again',menu:'Back to the games',
   newRec:n=>`New best${n?', '+n:''}!`,best:(n,b)=>`${n?n+"'s best":'Best'}: ${b} points`,
   c:['Goal!','Double!','Hat-trick!'],combo:'Combo',snd:'Sound',board:'8 by 8 board on a soccer pitch with three pieces below'}};
 

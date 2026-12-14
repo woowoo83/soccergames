@@ -2,6 +2,10 @@
 
 Phone soccer game for an 8-year-old (club: Varsenare, royal blue shirts, black shorts and socks, red keeper). Two games, each one self-contained HTML file: `index.html` (Mini Match) and `blok.html` (Blokkenveld). No build, no dependencies except the Google Font "Russo One". Hosted with GitHub Pages from `main` (root).
 
+## Opening screen
+
+`index.html` opens on `#home` ("Kies je spel"), like Baanracer in `woowoo83/laneracer`: a `.pick` card **Mini Match** (`#pMatch` → shows the settings `#menu`) and a `.pick` link **Blokkenveld** (`blok.html`), with icons `.ic` drawn in CSS gradients, plus a language switch. The settings menu has a `‹ Spellen` button (`#toHome`). `blok.html` links back to `index.html`, which always starts on `#home`. To add a game: new self-contained HTML file, a `.pick` card in `#home`, strings in `L`.
+
 ## Ground rules
 
 - Keep each game one self-contained HTML file. Test on a phone-sized portrait viewport (about 390×780).
@@ -16,7 +20,7 @@ Phone soccer game for an 8-year-old (club: Varsenare, royal blue shirts, black s
 - **Kits:** `HOME`, `HOMEGK`, `AWAY[]` (opponent color choices; `gk` is their keeper color).
 - **Difficulty:** `DIF[]` for matches (AI speed, steal rate, keeper save chance, shooting range, keeper speed) and `PKD[]` for penalties (keeper guess, shooter miss chance, ball flight time, how often a fake works, how honest the keeper's lean and the shooter's look are).
 - **Settings `S`:** `name, num, team, diff (0-2), len (minutes), opp (0-2), lang, snd, mode (3 = 3v3, 1 = 1v1, 0 = penalties), st {w,d,l,g}`.
-- **State machine `state`:** `menu`, `kickoff`, `play`, `goal`, `pause`, `end`, `pk`.
+- **State machine `state`:** `menu` (also while `#home` is shown), `kickoff`, `play`, `goal`, `pause`, `end`, `pk`.
 - **Match:** `startMatch()`, `kickoff(team)`, `step(dt)` → `humanCtl`, `ai`, `keeper`, `movePlayer`, `separate`, `steals`, `holdLogic`, `ballFree`, `pickups`, `goal(team)`, `endMatch()` (a draw starts penalties via `pkStart(true)`).
 - **Ball:** `kick()` is the single place a ball is struck; `pass()` and shots use it. `ball.owner` is the player dribbling or holding it.
 - **Penalties:** `pkStart`, `pkStep` (phases: `ready → aim → kick → flight → result` when we shoot, `ready → runup → flight → result` when we keep), `resolvePK`, `pkOver` (5 each, early finish, sudden death), `pkEnd`. Goal is 3 columns × 2 rows: `zoneOf(u)` and `rowOf(v)`, with `u` from -1 to 1 across the goal and `v` from 0 (ground) to 1 (crossbar). Fake: `feint()`. Keeper lean: `pk.lean`/`pk.leanH`. Shooter tell: `pk.tell`, `pk.stut` (stutter = bluff).
@@ -27,7 +31,7 @@ Phone soccer game for an 8-year-old (club: Varsenare, royal blue shirts, black s
 
 ## Blokkenveld (blok.html)
 
-Block puzzle with a soccer theme, the soccer twin of Blokkenbad in `woowoo83/laneracer` (don't use the name "Block Blast" in the UI). Opened from the `#blokB` button in the Mini Match menu; its `‹` button and end-screen link go back to `index.html`.
+Block puzzle with a soccer theme, the soccer twin of Blokkenbad in `woowoo83/laneracer` (don't use the name "Block Blast" in the UI). Opened from the Blokkenveld card on the opening screen; its `‹` button and end-screen link go back to `index.html`.
 
 - 8×8 grid on a striped pitch; blocks are glossy shirt tiles with a V collar, colors in `COL` (club blue, keeper red, yellow, white, orange, green, navy).
 - Three pieces in `tray[]` (`null` = used); drag with pointer events, piece lifted 1.7 cells above the finger, ghost preview, lines that would clear highlighted in yellow. `newTray()` rerolls so at least one piece fits. Game over when nothing fits → `#over`.

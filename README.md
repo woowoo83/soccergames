@@ -4,6 +4,8 @@ A soccer game for the phone, made for an 8-year-old player of Varsenare. It runs
 
 **Play:** https://woowoo83.github.io/soccergames/ (once GitHub Pages is turned on)
 
+The app opens on a game picker: **Mini Match** or **Blokkenveld**.
+
 ## Game modes
 
 - **3 tegen 3** – you control your own player, with a computer teammate and keeper. Drag on the left to run, SCHIET to shoot, PASS to pass (or to ask your teammate for the ball).
@@ -14,7 +16,7 @@ A soccer game for the phone, made for an 8-year-old player of Varsenare. It runs
 
 A match that ends in a draw goes to penalties.
 
-**Blokkenveld** (button in the menu) is a block puzzle on a soccer pitch: drag the three pieces onto the 8×8 field, fill rows or columns to score a goal, and keep going until nothing fits.
+**Blokkenveld** is a block puzzle on a soccer pitch: drag the three pieces onto the 8×8 field, fill rows or columns to score a goal, and keep going until nothing fits.
 
 ## Settings
 
