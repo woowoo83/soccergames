@@ -16,7 +16,7 @@ The app opens on a game picker: **Mini Match** or **Blokkenveld**.
 
 A match that ends in a draw goes to penalties.
 
-**Blokkenveld** is a block puzzle on a soccer pitch: drag the three pieces onto the 8×8 field, fill rows or columns to score a goal, and keep going until nothing fits.
+**Blokkenveld** is a block puzzle on a soccer pitch: drag the three pieces onto the 8×8 field, fill rows or columns to clear them, and keep going until nothing fits. A ball and a goal sit on the field: clear the line from the ball to the goal to score (+50). Every cleared line adds a player to your team; a full team of 11 wins a trophy.
 
 ## Settings
 
