@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Blokkenveld</title>
+<meta name="claude:search" content="Blokkenveld, a block puzzle for the phone with a soccer theme. Drag three pieces onto an 8 by 8 grid on a striped grass pitch; full rows and columns clear with confetti and score points, with combos. Royal blue club colors, shirt-colored blocks, Dutch or English text. Like a block blast or block drop puzzle game.">
+<meta name="theme-color" content="#08142e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful puzzle in the same floodlit-stadium look as Mini Match
+   IDEA: the block puzzle laid out on a mown pitch; blocks are glossy shirt-coloured tiles
+   PICTURE: 8x8 striped grass board with white lines, three pieces waiting on the bench below
+   COLOUR+TYPE: night navy, club royal blue #1a66e0, yellow accent; Russo One + system sans
+   LAYOUT: header strip, square board, tray of three pieces; one phone screen, no scrolling */
+:root{color-scheme:dark;--bg:#08142e;--ink:#f3f6ff;--blue:#1a66e0;--acc:#ffd23f;--mut:#9fb0d6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.disp{font-family:"Russo One",system-ui,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud{display:flex;align-items:center;gap:8px;padding:6px 10px;height:58px;background:linear-gradient(#0d1f45,#08142e);flex:none}
+.back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 8px;font-size:20px!important;border-radius:12px;background:#ffffff18;text-decoration:none;font-size:14px;white-space:nowrap}
+h1{flex:1;margin:0;font-size:19px;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat{text-align:center;line-height:1.05;min-width:3.2em}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.stat small{font-size:11px;color:var(--mut)}
+#snd{width:44px;height:44px;border-radius:12px;border:0;background:#ffffff18;font-size:18px;flex:none}
+#stage{position:relative;flex:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#pop{position:absolute;left:0;right:0;top:32%;text-align:center;pointer-events:none;opacity:0;transform:scale(.7);transition:.18s}
+#pop.on{opacity:1;transform:scale(1)}
+#pop b{display:block;font-size:clamp(34px,11vw,52px);color:var(--acc);text-shadow:0 4px 0 #0008,0 0 24px #ffd23f88}
+#pop i{font-style:normal;font-size:17px;background:#000b;padding:3px 12px;border-radius:99px}
+.ov{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:16px;background:radial-gradient(130% 70% at 50% 0%,#173a86ee,#08142ef2 60%)}
+.ov.show{display:grid}
+.card{width:100%;max-width:380px;text-align:center}
+.ttl{font-size:clamp(34px,10vw,44px);line-height:1.05;margin:0 0 6px;color:var(--acc);text-shadow:0 4px 0 #0007}
+#oS{font-size:58px;margin:2px 0}
+#oM{color:var(--mut);margin:0 0 6px}
+.big{display:block;width:100%;height:58px;border:0;border-radius:16px;background:var(--acc);color:#2a2000;font-size:22px;box-shadow:0 6px 0 #a0790f;margin-top:16px;text-decoration:none;line-height:58px}
+.big.alt{background:#ffffff1c;color:var(--ink);box-shadow:0 6px 0 #0006;font-size:18px;height:52px;line-height:52px;margin-top:12px}
+</style>
+<div id="app">
+ <header id="hud">
+  <a class="back disp" id="back" href="index.html" aria-label="Spellen">‹</a>
+  <h1 class="disp" id="ttl">Blokkenveld</h1>
+  <div class="stat"><b class="disp" id="sc">0</b><small id="lSc">punten</small></div>
+  <div class="stat"><b class="disp" id="bs">0</b><small id="lBs">record</small></div>
+  <button id="snd" aria-label="Geluid">🔊</button>
+ </header>
+ <main id="stage">
+  <canvas id="cv" aria-label="Spelbord"></canvas>
+  <div id="pop" aria-live="polite"><b class="disp" id="pA"></b><i id="pB"></i></div>
+ </main>
+</div>
+<div class="ov" id="over"><div class="card">
+ <h2 class="ttl disp" id="oT">Geen plaats meer!</h2>
+ <div class="disp" id="oS">0</div>
+ <p id="oM"></p>
+ <button class="big disp" id="again">Nog een keer</button>
+ <a class="big alt disp" id="toMenu" href="index.html">Naar Mini Match</a>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage');
+const G=8;
+// shirt colours: club blue, keeper red, yellow, white, orange, green, navy-black
+const COL=['#1a66e0','#d62828','#ffd23f','#f2f2f2','#ff7a1a','#2fae5e','#2b3550'];
+const TXT={
+ nl:{t:'Blokkenveld',back:'‹ Spellen',pts:'punten',rec:'record',over:'Geen plaats meer!',again:'Nog een keer',menu:'Naar Mini Match',
+  newRec:n=>`Nieuw record${n?', '+n:''}!`,best:(n,b)=>`Record${n?' van '+n:''}: ${b} punten`,
+  c:['Goal!','Dubbel!','Hattrick!'],combo:'Combo',snd:'Geluid',board:'Spelbord van 8 bij 8 vakjes op een voetbalveld met drie blokjes eronder'},
+ en:{t:'Block Pitch',back:'‹ Games',pts:'points',rec:'best',over:'No room left!',again:'Play again',menu:'Back to Mini Match',
+  newRec:n=>`New best${n?', '+n:''}!`,best:(n,b)=>`${n?n+"'s best":'Best'}: ${b} points`,
+  c:['Goal!','Double!','Hat-trick!'],combo:'Combo',snd:'Sound',board:'8 by 8 board on a soccer pitch with three pieces below'}};
+
+// Name, language and sound come from Mini Match's settings, so both games follow the same player.
+let MS={};
+try{MS=JSON.parse(localStorage.getItem('minimatch-v1')||'null')||{}}catch(e){}
+const name=typeof MS.name==='string'?MS.name.trim().slice(0,12):'';
+const T=TXT[MS.lang]||TXT.nl;
+let sndOn=MS.snd!==0;
+const pk=name.toLowerCase()||'_';
+let B={best:{},game:null};
+try{const s=JSON.parse(localStorage.getItem('blokkenveld.v1')||'null');if(s&&typeof s==='object')Object.assign(B,s)}catch(e){}
+if(!B.best||typeof B.best!=='object')B.best={};
+const save=()=>{try{localStorage.setItem('blokkenveld.v1',JSON.stringify(B))}catch(e){}};
+function saveSnd(){try{const s=JSON.parse(localStorage.getItem('minimatch-v1')||'null')||{};s.snd=sndOn?1:0;localStorage.setItem('minimatch-v1',JSON.stringify(s))}catch(e){}}
+
+// ---- texts ----
+document.documentElement.lang=MS.lang==='en'?'en':'nl';document.title=T.t;
+$('ttl').textContent=T.t;$('back').setAttribute('aria-label',T.back.replace('‹ ',''));$('lSc').textContent=T.pts;$('lBs').textContent=T.rec;
+$('oT').textContent=T.over;$('again').textContent=T.again;$('toMenu').textContent=T.menu;cv.setAttribute('aria-label',T.board);
+function sndUI(){$('snd').textContent=sndOn?'🔊':'🔇';$('snd').setAttribute('aria-label',T.snd)}
+
+// ---- pieces ----
+const norm=c=>{const r0=Math.min(...c.map(p=>p[0])),c0=Math.min(...c.map(p=>p[1]));return c.map(([r,q])=>[r-r0,q-c0]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
+const rot=c=>norm(c.map(([r,q])=>[q,-r]));
+const key=c=>c.map(p=>p.join(',')).join(';');
+const BASE=[
+ [[[0,0]],3],[[[0,0],[0,1]],4],[[[0,0],[0,1],[0,2]],4],[[[0,0],[0,1],[0,2],[0,3]],3],[[[0,0],[0,1],[0,2],[0,3],[0,4]],2],
+ [[[0,0],[0,1],[1,0],[1,1]],4],[[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],1.5],[[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],2],
+ [[[0,0],[1,0],[1,1]],4],[[[0,0],[1,0],[2,0],[2,1]],2.5],[[[0,1],[1,1],[2,1],[2,0]],2.5],[[[0,0],[0,1],[0,2],[1,1]],2.5],
+ [[[0,1],[0,2],[1,0],[1,1]],2],[[[0,0],[0,1],[1,1],[1,2]],2],[[[0,0],[1,0],[2,0],[2,1],[2,2]],1.5]];
+const SHAPES=[];
+for(const [c,w] of BASE){const seen=new Set();let s=norm(c);for(let i=0;i<4;i++){const k=key(s);if(!seen.has(k)){seen.add(k);SHAPES.push({c:s,w})}s=rot(s)}}
+const TOTW=SHAPES.reduce((a,s)=>a+s.w,0);
+function randPiece(){let r=Math.random()*TOTW;for(const s of SHAPES){if((r-=s.w)<=0)return{c:s.c,k:Math.random()*COL.length|0}}return{c:SHAPES[0].c,k:0}}
+
+// ---- state ----
+let grid,tray,score,combo,over=false;
+function fits(g,c,r0,c0){for(const [r,q] of c){const R=r0+r,C=c0+q;if(R<0||C<0||R>=G||C>=G||g[R][C]>=0)return false}return true}
+function anyFit(g,p){for(let r=0;r<G;r++)for(let q=0;q<G;q++)if(fits(g,p.c,r,q))return true;return false}
+function newTray(){let t=[randPiece(),randPiece(),randPiece()];for(let i=0;i<30&&!t.some(p=>anyFit(grid,p));i++)t[i%3]=randPiece();return t}
+function fresh(){grid=Array.from({length:G},()=>Array(G).fill(-1));score=0;combo=0;over=false;tray=newTray();store();hud()}
+function store(){B.game=over?null:{grid,tray,score,combo};save()}
+function load(){
+ const g=B.game;
+ if(g&&Array.isArray(g.grid)&&g.grid.length===G&&Array.isArray(g.tray)&&g.tray.length===3){
+  grid=g.grid.map(r=>r.map(v=>Number.isInteger(v)&&v>=-1&&v<COL.length?v:-1));
+  tray=g.tray.map(p=>p&&Array.isArray(p.c)?{c:p.c.map(([a,b])=>[a|0,b|0]),k:(p.k|0)%COL.length}:null);
+  score=Math.max(0,g.score|0);combo=Math.max(0,g.combo|0);
+  if(!tray.some(Boolean))tray=newTray();
+  hud();checkOver();
+ }else fresh();
+}
+const best=()=>B.best[pk]|0;
+
+// ---- sound (synth, like Mini Match) ----
+let ac=null;
+function A(){if(!sndOn)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){return null}return ac}
+function tone(f,d,type,vol,f2,delay=0){const a=A();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,vol,freq){const a=A();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d|0,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.6;const g=a.createGain(),t=a.currentTime;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+d*.25);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(a.destination);s.start()}
+const sfx={pick:()=>tone(420,.08,'sine',.12,760),place:()=>tone(150,.12,'sine',.3,50),clear:n=>{tone(150,.13,'sine',.4,45);noise(.5+n*.4,.22+.06*n,850)},whistle:()=>{for(let i=0;i<3;i++)tone(2950,.28,'square',.035,2700,i*.4)}};
+
+// ---- layout ----
+let W=0,H=0,dpr=1,L={};
+function layout(){
+ const pad=12,trayH=Math.max(120,Math.min(190,H*.27));
+ const size=Math.max(160,Math.min(W-2*pad,H-trayH-26)),cell=size/G;
+ const th=Math.min(trayH,H-size-26),gy=Math.max(12,(H-size-8-th)/2);
+ L={cell,gx:(W-size)/2,gy,size,ty:gy+size+8,th};
+}
+new ResizeObserver(()=>{dpr=Math.min(3,window.devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0);layout()}).observe(stage);
+function slot(i){const w=W/3;return{x:i*w,y:L.ty,w,h:L.th}}
+const traySize=p=>{const rows=Math.max(...p.c.map(a=>a[0]))+1,cols=Math.max(...p.c.map(a=>a[1]))+1;return Math.min(L.cell*.7,(W/3-16)/Math.max(cols,3),(L.th-20)/Math.max(rows,3))};
+
+// ---- input ----
+let drag=null;
+const LIFT=()=>L.cell*1.7;
+function pt(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function target(d){
+ const p=tray[d.i];if(!p)return null;
+ const rows=Math.max(...p.c.map(a=>a[0]))+1,cols=Math.max(...p.c.map(a=>a[1]))+1;
+ const px=d.x-cols*L.cell/2,py=d.y-LIFT()-rows*L.cell/2;
+ const r0=Math.round((py-L.gy)/L.cell),c0=Math.round((px-L.gx)/L.cell);
+ return{r0,c0,ok:fits(grid,p.c,r0,c0),px,py};
+}
+cv.addEventListener('pointerdown',e=>{
+ if(over)return;const {x,y}=pt(e);
+ for(let i=0;i<3;i++){const s=slot(i);if(tray[i]&&x>=s.x&&x<s.x+s.w&&y>=s.y-10&&y<s.y+s.h){drag={i,x,y,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}sfx.pick();break}}
+});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const p=pt(e);drag.x=p.x;drag.y=p.y});
+cv.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const t=target(drag);if(t&&t.ok)place(drag.i,t.r0,t.c0);drag=null});
+cv.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)drag=null});
+
+// ---- rules ----
+const fx=[],conf=[];let shake=0;
+function fullLines(g){const rows=[],cols=[];for(let i=0;i<G;i++){if(g[i].every(v=>v>=0))rows.push(i);if(g.every(r=>r[i]>=0))cols.push(i)}return{rows,cols}}
+function place(i,r0,c0){
+ const p=tray[i];
+ for(const [r,q] of p.c)grid[r0+r][c0+q]=p.k;
+ tray[i]=null;score+=p.c.length;
+ const {rows,cols}=fullLines(grid),n=rows.length+cols.length;
+ if(n){
+  combo++;
+  const gain=10*n*n*(1+(combo-1)*.5)|0;score+=gain;
+  const hit=new Set();rows.forEach(r=>{for(let q=0;q<G;q++)hit.add(r*G+q)});cols.forEach(q=>{for(let r=0;r<G;r++)hit.add(r*G+q)});
+  for(const h of hit){const r=h/G|0,q=h%G;fx.push({r,q,k:grid[r][q],t:0});grid[r][q]=-1}
+  const cc=['#1a66e0','#ffffff','#0d1f45','#ffd23f','#5d95f5'];
+  for(let b=0;b<22*n;b++)conf.push({x:L.gx+Math.random()*L.size,y:L.gy+L.size*(.2+Math.random()*.6),vx:(Math.random()-.5)*360,vy:-120-Math.random()*300,r:Math.random()*6,s:(Math.random()-.5)*14,c:cc[b%5]});
+  shake=n>1?.25:.12;
+  say(T.c[Math.min(n,3)-1],(combo>1?`${T.combo} x${combo}  `:'')+'+'+gain);
+  sfx.clear(n);try{navigator.vibrate&&navigator.vibrate(n>1?[50,40,90]:40)}catch(_){}
+ }else{combo=0;sfx.place()}
+ if(!tray.some(Boolean))tray=newTray();
+ if(score>best())B.best[pk]=score;
+ hud();checkOver();store();
+}
+function checkOver(){
+ if(tray.some(p=>p&&anyFit(grid,p)))return;
+ over=true;store();
+ const b=best(),rec=score>0&&score>=b;
+ $('oS').textContent=score;
+ $('oM').textContent=rec?T.newRec(name):T.best(name,b);
+ sfx.whistle();
+ setTimeout(()=>{$('over').classList.add('show');$('again').focus({preventScroll:true})},700);
+}
+let popT=0;
+function say(a,b){$('pA').textContent=a;$('pB').textContent=b;$('pop').classList.add('on');clearTimeout(popT);popT=setTimeout(()=>$('pop').classList.remove('on'),950)}
+function hud(){$('sc').textContent=score;$('bs').textContent=Math.max(best(),score)}
+$('snd').addEventListener('click',()=>{sndOn=!sndOn;saveSnd();sndUI();if(sndOn)tone(660,.12,'sine',.2)});
+$('again').addEventListener('click',()=>{$('over').classList.remove('show');fresh()});
+
+// ---- drawing ----
+function rr(x,y,w,h,r){cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);else cx.rect(x,y,w,h)}
+function shade(h,a){const n=parseInt(h.slice(1),16);const f=v=>Math.max(0,Math.min(255,v+a));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+function tile(x,y,s,k,alpha=1){
+ const c=COL[k],m=s*.06;cx.globalAlpha=alpha;
+ cx.fillStyle=shade(c,-55);rr(x+m,y+m+s*.05,s-2*m,s-2*m,s*.18);cx.fill();
+ cx.fillStyle=c;rr(x+m,y+m,s-2*m,s-2*m-s*.04,s*.18);cx.fill();
+ // little shirt collar (V) so each block reads as a jersey
+ cx.strokeStyle=shade(c,k===3?-90:-70);cx.lineWidth=Math.max(1.2,s*.07);cx.lineCap='round';
+ cx.beginPath();cx.moveTo(x+s*.36,y+s*.2);cx.lineTo(x+s*.5,y+s*.36);cx.lineTo(x+s*.64,y+s*.2);cx.stroke();
+ cx.fillStyle='rgba(255,255,255,.32)';cx.beginPath();cx.ellipse(x+s*.3,y+s*.32,s*.1,s*.16,-.4,0,7);cx.fill();
+ cx.globalAlpha=1;
+}
+function piece(p,x,y,s,alpha=1){for(const [r,q] of p.c)tile(x+q*s,y+r*s,s,p.k,alpha)}
+function ball(x,y,r){cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.strokeStyle='#222';cx.lineWidth=1;cx.stroke();
+ cx.fillStyle='#222';cx.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;cx.lineTo(x+Math.cos(a)*r*.38,y+Math.sin(a)*r*.38)}cx.fill()}
+function draw(dt){
+ if(!W)return;
+ const g=cx.createRadialGradient(W/2,H*.4,10,W/2,H*.4,Math.max(W,H));g.addColorStop(0,'#123a26');g.addColorStop(1,'#071a10');
+ cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ const sx=shake>0?(Math.random()-.5)*8*shake:0,sy=shake>0?(Math.random()-.5)*8*shake:0;shake=Math.max(0,shake-dt);
+ cx.save();cx.translate(sx,sy);
+ const {gx,gy,size,cell}=L;
+ cx.fillStyle='#0b2a17';rr(gx-7,gy-7,size+14,size+14,14);cx.fill();
+ cx.save();rr(gx,gy,size,size,8);cx.clip();
+ for(let r=0;r<G;r++){cx.fillStyle=r%2?'#2f9a4d':'#36a957';cx.fillRect(gx,gy+r*cell,size,cell+.5)}
+ for(let r=0;r<G;r++)for(let q=0;q<G;q++)if((r+q)%2){cx.fillStyle='rgba(255,255,255,.04)';cx.fillRect(gx+q*cell,gy+r*cell,cell,cell)}
+ // pitch markings
+ cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=2;
+ cx.beginPath();cx.moveTo(gx,gy+size/2);cx.lineTo(gx+size,gy+size/2);cx.stroke();
+ cx.beginPath();cx.arc(gx+size/2,gy+size/2,cell*1.3,0,7);cx.stroke();
+ cx.strokeRect(gx+size*.25,gy-2,size*.5,cell*1.5);cx.strokeRect(gx+size*.25,gy+size-cell*1.5+2,size*.5,cell*1.5);
+ // faint grid
+ cx.strokeStyle='rgba(0,40,10,.22)';cx.lineWidth=1;cx.beginPath();
+ for(let i=1;i<G;i++){cx.moveTo(gx+i*cell,gy);cx.lineTo(gx+i*cell,gy+size);cx.moveTo(gx,gy+i*cell);cx.lineTo(gx+size,gy+i*cell)}cx.stroke();
+ cx.restore();
+ cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=2.5;rr(gx,gy,size,size,8);cx.stroke();
+ // preview
+ let tg=null;
+ if(drag){tg=target(drag);if(tg&&tg.ok){
+  const p=tray[drag.i],g2=grid.map(r=>r.slice());for(const [r,q] of p.c)g2[tg.r0+r][tg.c0+q]=p.k;
+  const {rows,cols}=fullLines(g2);
+  cx.fillStyle='rgba(255,210,63,.28)';rows.forEach(r=>cx.fillRect(gx,gy+r*cell,size,cell));cols.forEach(q=>cx.fillRect(gx+q*cell,gy,cell,size));
+  piece(p,gx+tg.c0*cell,gy+tg.r0*cell,cell,.35);
+ }}
+ for(let r=0;r<G;r++)for(let q=0;q<G;q++)if(grid[r][q]>=0)tile(gx+q*cell,gy+r*cell,cell,grid[r][q]);
+ for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt*2.6;if(f.t>=1){fx.splice(i,1);continue}
+  const s=cell*(1-f.t*.7),o=(cell-s)/2;tile(gx+f.q*cell+o,gy+f.r*cell+o,s,f.k,1-f.t);
+  if(f.t<.6)ball(gx+f.q*cell+cell/2,gy+f.r*cell+cell/2-f.t*cell*.8,cell*.18*(1-f.t))}
+ for(let i=conf.length-1;i>=0;i--){const c=conf[i];c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=420*dt;c.r+=c.s*dt;if(c.y>H+20){conf.splice(i,1);continue}
+  cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.fillStyle=c.c;cx.fillRect(-3,-1.6,6,3.2);cx.restore()}
+ cx.restore();
+ // tray (the bench)
+ cx.fillStyle='rgba(255,255,255,.05)';rr(8,L.ty,W-16,L.th,16);cx.fill();
+ for(let i=0;i<3;i++){const p=tray[i];if(!p||(drag&&drag.i===i))continue;const s=slot(i),ts=traySize(p);
+  const rows=Math.max(...p.c.map(a=>a[0]))+1,cols=Math.max(...p.c.map(a=>a[1]))+1;
+  piece(p,s.x+(s.w-cols*ts)/2,s.y+(s.h-rows*ts)/2,ts,anyFit(grid,p)?1:.35)}
+ if(drag&&tg)piece(tray[drag.i],tg.px,tg.py,L.cell,.95);
+}
+let lastTs=0;
+function frame(ts){const dt=Math.min(.05,lastTs?(ts-lastTs)/1000:0);lastTs=ts;draw(dt);requestAnimationFrame(frame)}
+sndUI();load();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

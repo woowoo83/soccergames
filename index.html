@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Mini Match</title>
-<meta name="claude:search" content="A 3-against-3 or 1-against-1 soccer game with a penalty shoot-out mode for the phone, played top-down on a floodlit pitch. You steer your own player with a thumb joystick and tap buttons to shoot and pass, next to a computer teammate and keeper. The home side plays in royal blue shirts with black shorts and socks and a red goalkeeper. Like a small arcade football or futsal game, with a menu for your name, shirt number, difficulty and match length.">
+<meta name="claude:search" content="A 3-against-3 or 1-against-1 soccer game with a penalty shoot-out mode and a link to a soccer block puzzle, for the phone, played top-down on a floodlit pitch. You steer your own player with a thumb joystick and tap buttons to shoot and pass, next to a computer teammate and keeper. The home side plays in royal blue shirts with black shorts and socks and a red goalkeeper. Like a small arcade football or futsal game, with a menu for your name, shirt number, difficulty and match length.">
 <meta name="theme-color" content="#08142e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -92,20 +92,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card{width:100%;max-width:420px;margin:auto 0}
 .ttl{font-size:clamp(40px,12vw,52px);line-height:1.02;margin:4px 0 2px;color:var(--acc);text-shadow:0 4px 0 #0007;text-align:center}
 .sub{text-align:center;color:var(--mut);margin:0 0 6px}
-#shirt{display:block;margin:0 auto;width:190px;height:196px}
-.f{margin:12px 0}
-.f>label,.f>.lb{display:block;font-size:13px;color:var(--mut);margin:0 0 5px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px}
+#shirt{display:block;width:96px;height:99px;flex:none}
+.top{display:flex;gap:12px;align-items:flex-start}.fields{flex:1;min-width:0}.fields .f{margin:0 0 8px}
+.two label{display:block;font-size:12px;color:var(--mut);margin:0 0 4px}
+.pair{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}.pair .seg button{font-size:14px;padding:0 4px}
+.f{margin:8px 0}
+.f>label,.f>.lb{display:block;font-size:12px;color:var(--mut);margin:0 0 4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:8px}
 input{width:100%;height:48px;border-radius:12px;border:2px solid #ffffff25;background:#0b1b3c;color:var(--ink);font:16px system-ui;padding:0 12px;user-select:text;-webkit-user-select:text}
 input:focus{outline:none;border-color:var(--acc)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;min-height:44px;border-radius:12px;border:2px solid #ffffff25;background:#0b1b3c;font-size:15px;padding:0 8px}
 .seg button.sel{background:var(--blue);border-color:#8fb5ff}
 .seg button:focus-visible,.big:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.big{display:block;width:100%;height:60px;border:0;border-radius:16px;background:var(--acc);color:#2a2000;font-size:24px;box-shadow:0 6px 0 #a0790f;margin-top:18px}
+.big{display:block;width:100%;height:60px;border:0;border-radius:16px;background:var(--acc);color:#2a2000;font-size:24px;box-shadow:0 6px 0 #a0790f;margin-top:12px}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #a0790f}
-.big.alt{background:#ffffff1c;color:var(--ink);box-shadow:0 6px 0 #0006;font-size:19px;height:54px;margin-top:12px}
-.how{font-size:14px;color:var(--mut);margin:14px 0 0;text-align:center}
+.big{text-align:center;text-decoration:none;line-height:60px}.big.alt{line-height:54px;background:#ffffff1c;color:var(--ink);box-shadow:0 6px 0 #0006;font-size:19px;height:54px;margin-top:12px}
+.how{font-size:13px;color:var(--mut);margin:8px 0 0;text-align:center}
 .stats{font-size:13px;color:var(--acc);text-align:center;margin:12px 0 0}
 #eScore{font-size:64px;text-align:center;margin:4px 0}
 #eGoals{text-align:center;color:var(--mut);font-size:17px;margin:0}
@@ -113,19 +116,26 @@ input:focus{outline:none;border-color:var(--acc)}
 <div class="ov show" id="menu"><div class="card">
  <h1 class="ttl disp">Mini Match</h1>
  <p class="sub" id="mSub"></p>
- <canvas id="shirt" width="380" height="392" aria-label="Shirt"></canvas>
- <div class="f two">
-  <div><label for="iName" id="lName">Jouw naam</label><input id="iName" maxlength="12" autocomplete="off" placeholder="…"></div>
-  <div><label for="iNum" id="lNum">Nummer</label><input id="iNum" type="number" inputmode="numeric" min="1" max="99"></div>
+ <div class="top">
+  <canvas id="shirt" width="380" height="392" aria-label="Shirt"></canvas>
+  <div class="fields">
+   <div class="f two">
+    <div><label for="iName" id="lName">Jouw naam</label><input id="iName" maxlength="12" autocomplete="off" placeholder="…"></div>
+    <div><label for="iNum" id="lNum">Nummer</label><input id="iNum" type="number" inputmode="numeric" min="1" max="99"></div>
+   </div>
+   <div class="f"><label for="iTeam" id="lTeam">Ploeg</label><input id="iTeam" maxlength="16" autocomplete="off"></div>
+  </div>
  </div>
- <div class="f"><label for="iTeam" id="lTeam">Ploeg</label><input id="iTeam" maxlength="16" autocomplete="off"></div>
  <div class="f"><div class="lb" id="lMode"></div><div class="seg" id="sMode"></div></div>
  <div class="f"><div class="lb" id="lDiff"></div><div class="seg" id="sDiff"></div></div>
  <div class="f"><div class="lb" id="lLen"></div><div class="seg" id="sLen"></div></div>
  <div class="f"><div class="lb" id="lOpp"></div><div class="seg" id="sOpp"></div></div>
- <div class="f"><div class="lb" id="lLang"></div><div class="seg" id="sLang"></div></div>
- <div class="f"><div class="lb" id="lSnd"></div><div class="seg" id="sSnd"></div></div>
+ <div class="pair">
+  <div class="f"><div class="lb" id="lLang"></div><div class="seg" id="sLang"></div></div>
+  <div class="f"><div class="lb" id="lSnd"></div><div class="seg" id="sSnd"></div></div>
+ </div>
  <button class="big disp" id="playB">Aftrap!</button>
+ <a class="big alt disp" id="blokB" href="blok.html">Blokkenveld ▸</a>
  <p class="how" id="how"></p>
  <p class="stats" id="stats"></p>
 </div></div>
@@ -158,12 +168,12 @@ const AWAY=[{shirt:'#ffd23f',trim:'#1f6b33',legs:'#1f6b33',gk:'#2fae5e',sw:'#ffd
  {shirt:'#ff7a1a',trim:'#5a2600',legs:'#fff',gk:'#16a0a0',sw:'#ff7a1a'}];
 const DIF=[{spd:78,steal:1,save:.45,shootR:100,gk:76},{spd:95,steal:2.6,save:.64,shootR:120,gk:92},{spd:110,steal:4,save:.8,shootR:140,gk:106}];
 const L={
- nl:{mode:'Spelvorm',m3:'3 tegen 3',m1:'1 tegen 1',m0:'Strafschoppen',pens:'Strafschoppen',swipe:'Veeg omhoog om te schieten',dl:['Links','Midden','Rechts'],pr:{save:'Gered!',wide:'Naast!',over:'Over!',post:'Paal!',bar:'Lat!',ksave:'GERED!',miss:'Mis!'},pkg:(n,m)=>`Jij scoorde ${n} van de ${m} strafschoppen`,fk:['◀ Schijnbeweging','Schijnbeweging ▶'],how0:'Veeg omhoog om te schieten: schuin voor links of rechts, lang voor hoog. Fop de keeper eerst met een schijnbeweging. Zie je een uitroepteken, dan trapt hij erin. Leunt de keeper al naar een kant? Dat kan een tip zijn, of een truc. Ben jij keeper? Tik in het doel of op een pijl om te duiken. De gele cirkel toont waar de schutter kijkt, maar soms bluft hij. Hapert zijn aanloop, pas dan op!',name:'Jouw naam',num:'Nummer',team:'Ploeg',diff:'Moeilijkheid',d:['Makkelijk','Normaal','Moeilijk'],len:'Speeltijd',min:'min',opp:'Tegenstander',oc:['Geel','Wit','Oranje'],lang:'Taal',snd:'Geluid',on:'Aan',off:'Uit',play:'Aftrap!',
+ nl:{blok:'Blokkenveld: blokjespuzzel ▸',mode:'Spelvorm',m3:'3 tegen 3',m1:'1 tegen 1',m0:'Strafschoppen',pens:'Strafschoppen',swipe:'Veeg omhoog om te schieten',dl:['Links','Midden','Rechts'],pr:{save:'Gered!',wide:'Naast!',over:'Over!',post:'Paal!',bar:'Lat!',ksave:'GERED!',miss:'Mis!'},pkg:(n,m)=>`Jij scoorde ${n} van de ${m} strafschoppen`,fk:['◀ Schijnbeweging','Schijnbeweging ▶'],how0:'Veeg omhoog om te schieten: schuin voor links of rechts, lang voor hoog. Fop de keeper eerst met een schijnbeweging. Zie je een uitroepteken, dan trapt hij erin. Leunt de keeper al naar een kant? Dat kan een tip zijn, of een truc. Ben jij keeper? Tik in het doel of op een pijl om te duiken. De gele cirkel toont waar de schutter kijkt, maar soms bluft hij. Hapert zijn aanloop, pas dan op!',name:'Jouw naam',num:'Nummer',team:'Ploeg',diff:'Moeilijkheid',d:['Makkelijk','Normaal','Moeilijk'],len:'Speeltijd',min:'min',opp:'Tegenstander',oc:['Geel','Wit','Oranje'],lang:'Taal',snd:'Geluid',on:'Aan',off:'Uit',play:'Aftrap!',
   how:'Sleep links om te lopen. SCHIET op doel, PASS naar je ploegmaat. Heeft hij de bal? Druk PASS en hij speelt hem naar jou.',shoot:'SCHIET',pass:'PASS',drag:'sleep hier om te lopen',
   stats:s=>`Gewonnen ${s.w} · Gelijk ${s.d} · Verloren ${s.l} · Jouw goals ${s.g}`,goal:'GOAL!',own:'Eigen doelpunt',against:'Tegengoal',
   win:'Gewonnen!',draw:'Gelijkspel',lose:'Verloren',again:'Nog een match',menu:'Menu',resume:'Verder spelen',quit:'Stoppen',paused:'Pauze',
   yg:n=>n==0?'Jij scoorde deze keer niet':n==1?'Jij scoorde 1 goal':`Jij scoorde ${n} goals`,you:'Jij',mate:'Assist voor jou!'},
- en:{mode:'Game mode',m3:'3 versus 3',m1:'1 versus 1',m0:'Penalties',pens:'Penalties',swipe:'Swipe up to shoot',dl:['Left','Middle','Right'],pr:{save:'Saved!',wide:'Wide!',over:'Over!',post:'Post!',bar:'Crossbar!',ksave:'SAVED!',miss:'Missed!'},pkg:(n,m)=>`You scored ${n} of ${m} penalties`,fk:['◀ Fake','Fake ▶'],how0:'Swipe up to shoot: at an angle for left or right, long for high. Trick the keeper with a fake first. If you see an exclamation mark, he fell for it. Is the keeper already leaning to one side? That can be a clue, or a trick. In goal? Tap in the goal or on an arrow to dive. The yellow circle shows where the shooter is looking, but sometimes he bluffs. If his run-up stutters, watch out!',name:'Your name',num:'Number',team:'Team',diff:'Difficulty',d:['Easy','Normal','Hard'],len:'Match length',min:'min',opp:'Opponent',oc:['Yellow','White','Orange'],lang:'Language',snd:'Sound',on:'On',off:'Off',play:'Kick off!',
+ en:{blok:'Block Pitch: block puzzle ▸',mode:'Game mode',m3:'3 versus 3',m1:'1 versus 1',m0:'Penalties',pens:'Penalties',swipe:'Swipe up to shoot',dl:['Left','Middle','Right'],pr:{save:'Saved!',wide:'Wide!',over:'Over!',post:'Post!',bar:'Crossbar!',ksave:'SAVED!',miss:'Missed!'},pkg:(n,m)=>`You scored ${n} of ${m} penalties`,fk:['◀ Fake','Fake ▶'],how0:'Swipe up to shoot: at an angle for left or right, long for high. Trick the keeper with a fake first. If you see an exclamation mark, he fell for it. Is the keeper already leaning to one side? That can be a clue, or a trick. In goal? Tap in the goal or on an arrow to dive. The yellow circle shows where the shooter is looking, but sometimes he bluffs. If his run-up stutters, watch out!',name:'Your name',num:'Number',team:'Team',diff:'Difficulty',d:['Easy','Normal','Hard'],len:'Match length',min:'min',opp:'Opponent',oc:['Yellow','White','Orange'],lang:'Language',snd:'Sound',on:'On',off:'Off',play:'Kick off!',
   how:'Drag on the left to run. SHOOT at goal, PASS to your teammate. Does he have the ball? Press PASS and he plays it to you.',shoot:'SHOOT',pass:'PASS',drag:'drag here to run',
   stats:s=>`Won ${s.w} · Drawn ${s.d} · Lost ${s.l} · Your goals ${s.g}`,goal:'GOAL!',own:'Own goal',against:'They scored',
   win:'You won!',draw:'Draw',lose:'You lost',again:'Play again',menu:'Menu',resume:'Keep playing',quit:'Stop',paused:'Paused',
@@ -637,7 +647,7 @@ function menuUI(){
  $('#lDiff').textContent=t.diff;$('#lLen').textContent=t.len;$('#lOpp').textContent=t.opp;$('#lLang').textContent=t.lang;$('#lSnd').textContent=t.snd;
  seg('sMode',[{v:3,t:t.m3},{v:1,t:t.m1},{v:0,t:t.m0}],'mode');seg('sDiff',t.d.map((x,i)=>({v:i,t:x})),'diff');seg('sLen',[2,3,5].map(v=>({v,t:`${v} ${t.min}`})),'len');
  seg('sOpp',t.oc.map((x,i)=>({v:i,t:x})),'opp');seg('sLang',[{v:'nl',t:'Nederlands'},{v:'en',t:'English'}],'lang');seg('sSnd',[{v:1,t:t.on},{v:0,t:t.off}],'snd');
- $('#playB').textContent=t.play;$('#how').textContent=S.mode==0?t.how0:t.how;document.querySelectorAll('.fk').forEach((b,i)=>b.textContent=t.fk[i]);
+ $('#playB').textContent=t.play;$('#blokB').textContent=t.blok;$('#how').textContent=S.mode==0?t.how0:t.how;document.querySelectorAll('.fk').forEach((b,i)=>b.textContent=t.fk[i]);
  const st=S.st;$('#stats').textContent=st.w+st.d+st.l?t.stats(st):'';
  $('#pT').textContent=t.paused;$('#resB').textContent=t.resume;$('#quitB').textContent=t.quit;$('#againB').textContent=t.again;$('#menuB').textContent=t.menu;
  drawShirt();hudUI();

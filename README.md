@@ -14,6 +14,8 @@ A soccer game for the phone, made for an 8-year-old player of Varsenare. It runs
 
 A match that ends in a draw goes to penalties.
 
+**Blokkenveld** (button in the menu) is a block puzzle on a soccer pitch: drag the three pieces onto the 8×8 field, fill rows or columns to score a goal, and keep going until nothing fits.
+
 ## Settings
 
 Name, shirt number, team name, difficulty (Makkelijk / Normaal / Moeilijk), match length (2, 3 or 5 minutes), opponent color, Dutch or English, sound on or off. Settings and win/loss/goal stats are stored in the phone's browser (`localStorage`).
@@ -27,7 +29,8 @@ Name, shirt number, team name, difficulty (Makkelijk / Normaal / Moeilijk), matc
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The whole game: HTML, CSS and JavaScript in one file, no build step |
+| `index.html` | Mini Match: HTML, CSS and JavaScript in one file, no build step |
+| `blok.html` | Blokkenveld block puzzle, also one file |
 | `manifest.webmanifest` | Name, colors and icons for "add to home screen" |
 | `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Home-screen icons |
 | `CLAUDE.md` | Notes on how the code is put together, for future changes |
