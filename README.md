@@ -4,7 +4,7 @@ A soccer game for the phone, made for an 8-year-old player of Varsenare. It runs
 
 **Play:** https://woowoo83.github.io/soccergames/ (once GitHub Pages is turned on)
 
-The app opens on a game picker: **Mini Match** or **Blokkenveld**.
+The app opens on a game picker: **Mini Match**, **Blokkenveld** or **Hooghouden**.
 
 ## Game modes
 
@@ -17,6 +17,8 @@ The app opens on a game picker: **Mini Match** or **Blokkenveld**.
 A match that ends in a draw goes to penalties.
 
 **Blokkenveld** is a block puzzle on a soccer pitch: drag the three pieces onto the 8×8 field, fill rows or columns to clear them, and keep going until nothing fits. A ball and a goal sit on the field: clear the line from the ball to the goal to score (+50). Every cleared line adds a player to your team; a full team of 11 wins a trophy.
+
+**Hooghouden** is keepy-uppy: tap the ball to keep it up. Tap lower to kick it higher, tap the side to send it the other way. It gets faster as the count goes up, wind starts at 15, and stars give +3.
 
 ## Settings
 
@@ -33,6 +35,7 @@ Name, shirt number, team name, difficulty (Makkelijk / Normaal / Moeilijk), matc
 | --- | --- |
 | `index.html` | Mini Match: HTML, CSS and JavaScript in one file, no build step |
 | `blok.html` | Blokkenveld block puzzle, also one file |
+| `hoog.html` | Hooghouden keepy-uppy game, also one file |
 | `manifest.webmanifest` | Name, colors and icons for "add to home screen" |
 | `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Home-screen icons |
 | `CLAUDE.md` | Notes on how the code is put together, for future changes |
